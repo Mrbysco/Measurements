@@ -16,9 +16,11 @@ import net.minecraft.gizmos.Gizmos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.ColorCollection;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -30,6 +32,7 @@ import java.util.List;
 
 // Credit: MadeBaruna - https://github.com/MadeBaruna/BlockMeter/blob/master/src/main/java/win/baruna/blockmeter/MeasureBox.java
 public class MeasurementBox {
+	private static final ColorCollection<Integer> TEXT_COLORS = new ColorCollection(-1, -38881, -65281, -6635315, -256, -4194560, -38476, -8355712, -2894893, -16711681, -6283024, -16776961, -7650029, -16711936, -65536, -16777216);
 	private final BlockPos startPos;
 	private BlockPos endPos;
 	public AABB box;
@@ -82,7 +85,7 @@ public class MeasurementBox {
 	public void render(ResourceKey<Level> currentDimensionKey, PoseStack poseStack, SubmitNodeCollector nodeCollector, Camera camera, Matrix4fc projection) {
 		if (!dimensionKey.identifier().equals(currentDimensionKey.identifier())) return;
 
-		int color = this.lineColor.getTextureDiffuseColor();
+		int color = CommonColors.TEXTURE_TINT_COLORS.pick(this.lineColor);
 		final float r = (float) ARGB.red(color) / 255F;
 		final float g = (float) ARGB.green(color) / 255F;
 		final float b = (float) ARGB.blue(color) / 255F;
@@ -209,10 +212,10 @@ public class MeasurementBox {
 
 		// Clamp the parameter 't' to the range [marginFraction, 1.0 - marginFraction].
 		// This ensures the final point lies on the segment but respects the margins.
-		double t_clamped = Mth.clamp(t, marginFraction, 1.0 - marginFraction);
+		double t_clamped = Math.clamp(t, marginFraction, 1.0 - marginFraction);
 
 		// Calculate the final point on the segment using the clamped parameter.
-		return min.add(lineVec.multiply(t_clamped,t_clamped,t_clamped));
+		return min.add(lineVec.multiply(t_clamped, t_clamped, t_clamped));
 
 	}
 
@@ -235,7 +238,7 @@ public class MeasurementBox {
 				false,
 				Font.DisplayMode.NORMAL,
 				15728880,
-				textColor.getTextColor(),
+				TEXT_COLORS.pick(textColor),
 				0,
 				0
 		);

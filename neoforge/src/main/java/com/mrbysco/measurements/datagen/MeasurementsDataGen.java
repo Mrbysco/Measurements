@@ -7,8 +7,6 @@ import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.model.ModelTemplates;
-import net.minecraft.core.RegistrySetBuilder;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
@@ -19,23 +17,19 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Set;
 
 @EventBusSubscriber
 public class MeasurementsDataGen {
 	@SubscribeEvent
+	static void onGatherRegistries(GatherDataRegistryEntriesEvent event) {
+		event.recipe(MeasurementsRecipeProvider::new);
+	}
+
+	@SubscribeEvent
 	public static void gatherData(GatherDataEvent.Client event) {
-		DataGenerator generator = event.getGenerator();
-		PackOutput packOutput = generator.getPackOutput();
-
-		event.createReloadableRegistryObjects(
-				new RegistrySetBuilder()
-						.add(RecipeProvider.asBootstrap(MeasurementsRecipeProvider::new)),
-				Set.of(Constants.MOD_ID));
-
-		generator.addProvider(true, new MeasurementsModels(packOutput));
+		event.createProvider(MeasurementsModels::new);
 	}
 
 	public static class MeasurementsModels extends ModelProvider {
